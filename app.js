@@ -278,7 +278,7 @@ var S={me:null,users:[],chats:[],statuses:[],typing:{},tab:'chat',filter:'semua'
 var drafts={}; try{drafts=JSON.parse(localStorage.getItem('athenia_drafts')||'{}')}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function linkify(s){return esc(s)}
 function api(path,body){return fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Gagal');return j})})}
 function userById(id){return S.users.filter(function(u){return u.id===id})[0]}
 function chatTitle(c){if(c.type==='group')return c.name;var o=userById(c.members.filter(function(m){return m!==S.me.id})[0]);return o?o.name:'Pengguna'}
@@ -296,7 +296,7 @@ function renderAuth(){
  +(S.authMode==='register'?'<input id="aName" placeholder="Nama tampilan">':'')
  +'<input id="aUser" placeholder="Username" autocapitalize="none"><input id="aPass" type="password" placeholder="Password">'
  +'<div class="err" id="aErr"></div><button class="btn" onclick="doAuth()">'+(S.authMode==='login'?'Masuk':'Daftar')+'</button>'
- +'<p style="text-align:center" class="muted">'+(S.authMode==='login'?'Belum punya akun? <a href="#" onclick="S.authMode=\'register\';renderAuth();return false">Daftar</a>':'Sudah punya akun? <a href="#" onclick="S.authMode=\'login\';renderAuth();return false">Masuk</a>')+'</p></div>';
+ +'<p style="text-align:center" class="muted">'+(S.authMode==='login'?'Belum punya akun? <a href="#" onclick="S.authMode=\\'register\\';renderAuth();return false">Daftar</a>':'Sudah punya akun? <a href="#" onclick="S.authMode=\\'login\\';renderAuth();return false">Masuk</a>')+'</p></div>';
 }
 function doAuth(){
  var body={username:$('aUser').value,password:$('aPass').value};
@@ -308,7 +308,7 @@ function refresh(){return api('/api/state').then(function(j){S.me=j.me;S.users=j
 function navHtml(){
  var unread=S.chats.reduce(function(a,c){return a+c.unread},0);
  var tabs=[['chat','Chat'],['status','Status'],['kontak','Kontak'],['profil','Profil']];
- return '<nav>'+tabs.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="S.tab=\''+t[0]+'\';render()">'+t[1]
+ return '<nav>'+tabs.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="S.tab=\\''+t[0]+'\\';render()">'+t[1]
   +(t[0]==='chat'&&unread?' <span class="badge">'+unread+'</span>':'')+'</button>'}).join('')+'</nav>';
 }
 function render(){
@@ -322,11 +322,11 @@ function renderChats(){
   if(S.filter==='belum')return c.unread>0; if(S.filter==='grup')return c.type==='group'; return true;});
  var filters=[['semua','Semua'],['belum','Belum dibaca'],['grup','Grup'],['arsip','Arsip']];
  $('app').innerHTML='<h2>Chat</h2><div class="filters">'+filters.map(function(f){
-   return '<button class="pill '+(S.filter===f[0]?'on':'')+'" onclick="S.filter=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join('')+'</div>'
+   return '<button class="pill '+(S.filter===f[0]?'on':'')+'" onclick="S.filter=\\''+f[0]+'\\';render()">'+f[1]+'</button>'}).join('')+'</div>'
   +(list.length?list.map(function(c){
     var other=c.type==='dm'?userById(c.members.filter(function(m){return m!==S.me.id})[0]):null;
     var typingNow=(S.typing[c.id]||[]).length;
-    return '<div class="row" onclick="openRoom(\''+c.id+'\')">'+avatarHtml(chatPhoto(c),chatTitle(c),50)
+    return '<div class="row" onclick="openRoom(\\''+c.id+'\\')">'+avatarHtml(chatPhoto(c),chatTitle(c),50)
      +(other&&other.online?'<span class="dot"></span>':'')
      +'<div class="grow"><div class="nm">'+(c.pinned?'[Pin] ':'')+esc(chatTitle(c))+'</div>'
      +'<div class="sub">'+(typingNow?'sedang mengetik...':esc(lastPreview(c)))+'</div></div>'
@@ -342,7 +342,7 @@ function renderStatus(){
   +avatarHtml(S.me.avatar,S.me.name,56)+'</div>Statusku<br><span class="muted">'+(mine.length?mine.length+' status':'Tambah')+'</span></div>';
  Object.keys(others).forEach(function(uid){var u=userById(uid);if(!u)return;
   var seen=others[uid].every(function(s){return s.viewers.indexOf(S.me.id)>=0});
-  html+='<div class="stitem" onclick="viewStatus(\''+uid+'\')"><div class="ring '+(seen?'seen':'')+'">'+avatarHtml(u.avatar,u.name,56)+'</div>'+esc(u.name)+'</div>';});
+  html+='<div class="stitem" onclick="viewStatus(\\''+uid+'\\')"><div class="ring '+(seen?'seen':'')+'">'+avatarHtml(u.avatar,u.name,56)+'</div>'+esc(u.name)+'</div>';});
  html+='</div>';
  if(mine.length)html+='<div class="card"><b>Statusku</b>'+mine.map(function(s){
    return '<div class="row" style="cursor:default">'+(s.photo?'<img class="av" src="'+s.photo+'">':'<div class="av">T</div>')
@@ -353,7 +353,7 @@ function renderContacts(){
  $('app').innerHTML='<h2>Kontak</h2><input id="qUser" placeholder="Cari @username" autocapitalize="none" oninput="searchUser(this.value)">'
   +'<div id="qRes"><p class="muted">Ketik username temanmu untuk mulai chat.</p></div>'
   +'<h3>Semua pengguna</h3>'+S.users.filter(function(u){return u.id!==S.me.id}).map(function(u){
-    return '<div class="row" onclick="startDm(\''+u.username+'\')">'+avatarHtml(u.avatar,u.name,50)
+    return '<div class="row" onclick="startDm(\\''+u.username+'\\')">'+avatarHtml(u.avatar,u.name,50)
     +(u.online?'<span class="dot"></span>':'')
     +'<div class="grow"><div class="nm">'+esc(u.name)+'</div><div class="sub">@'+esc(u.username)+(u.online?' - online':' - '+fmtLast(u.lastSeen))+'</div></div></div>'}).join('')
   +navHtml();
@@ -362,27 +362,27 @@ function searchUser(q){
  if(!q.trim()){$('qRes').innerHTML='';return}
  api('/api/search-user?q='+encodeURIComponent(q)).then(function(j){
   $('qRes').innerHTML=j.users.length?j.users.map(function(u){
-   return '<div class="row" onclick="startDm(\''+u.username+'\')">'+avatarHtml(u.avatar,u.name,50)
+   return '<div class="row" onclick="startDm(\\''+u.username+'\\')">'+avatarHtml(u.avatar,u.name,50)
    +'<div class="grow"><div class="nm">'+esc(u.name)+'</div><div class="sub">@'+esc(u.username)+'</div></div></div>'}).join('')
    :'<p class="muted">Tidak ditemukan.</p>';});
 }
 function startDm(username){api('/api/chat/dm',{username:username}).then(function(j){return refresh().then(function(){openRoom(j.chat.id)})}).catch(function(e){alert(e.message)})}
 function renderProfile(){
  $('app').innerHTML='<h2>Profil</h2><div class="card" style="text-align:center">'
-  +'<div onclick="pickPhoto(function(d){api(\'/api/profile\',{avatar:d}).then(refresh)})" style="cursor:pointer;display:inline-block">'
+  +'<div onclick="pickPhoto(function(d){api(\\'/api/profile\\',{avatar:d}).then(refresh)})" style="cursor:pointer;display:inline-block">'
   +avatarHtml(S.me.avatar,S.me.name,96)+'</div><p class="muted">Ketuk foto untuk ganti foto profil</p>'
-  +(S.me.avatar?'<button class="pill" onclick="api(\'/api/profile\',{avatar:\'\'}).then(refresh)">Hapus foto</button>':'')
+  +(S.me.avatar?'<button class="pill" onclick="api(\\'/api/profile\\',{avatar:\\'\\'}).then(refresh)">Hapus foto</button>':'')
   +'<input id="pName" value="'+esc(S.me.name)+'" placeholder="Nama"><input id="pBio" value="'+esc(S.me.bio)+'" placeholder="Bio">'
   +'<p class="muted">@'+esc(S.me.username)+'</p>'
   +'<button class="btn" onclick="saveProfile()">Simpan</button>'
   +'<button class="btn btn2" style="margin-top:10px" onclick="starredSheet()">Pesan berbintang</button>'
-  +'<button class="btn btn2" style="margin-top:10px;color:#dc2626" onclick="api(\'/api/logout\',{}).then(function(){location.reload()})">Keluar</button></div>'+navHtml();
+  +'<button class="btn btn2" style="margin-top:10px;color:#dc2626" onclick="api(\\'/api/logout\\',{}).then(function(){location.reload()})">Keluar</button></div>'+navHtml();
 }
 function saveProfile(){api('/api/profile',{name:$('pName').value,bio:$('pBio').value}).then(refresh)}
 function starredSheet(){
  var items=[];S.chats.forEach(function(c){c.messages.forEach(function(m){if((m.starredBy||[]).indexOf(S.me.id)>=0&&!m.deleted)items.push({c:c,m:m})})});
  showSheet('<h3>Pesan berbintang</h3>'+(items.length?items.map(function(x){
-   return '<div class="row" onclick="closeSheet();openRoom(\''+x.c.id+'\')"><div class="grow"><div class="nm">'+esc(chatTitle(x.c))+'</div><div class="sub">'+esc(x.m.text||(x.m.photo?'Foto':'Pesan suara'))+'</div></div></div>'}).join('')
+   return '<div class="row" onclick="closeSheet();openRoom(\\''+x.c.id+'\\')"><div class="grow"><div class="nm">'+esc(chatTitle(x.c))+'</div><div class="sub">'+esc(x.m.text||(x.m.photo?'Foto':'Pesan suara'))+'</div></div></div>'}).join('')
   :'<p class="muted">Belum ada pesan berbintang. Tekan lama pesan lalu pilih Bintang.</p>'));
 }
 function showSheet(html){$('sheetInner').innerHTML=html;$('sheet').style.display='flex'}
@@ -417,7 +417,7 @@ function createGroup(){
 function addStatusSheet(){
  showSheet('<h3>Status baru</h3><textarea id="stText" placeholder="Tulis status..." rows="3"></textarea>'
   +'<button class="btn" onclick="postStatus()">Kirim status teks</button>'
-  +'<button class="btn btn2" style="margin-top:10px" onclick="pickPhoto(function(d){api(\'/api/status\',{text:document.getElementById(\'stText\').value,photo:d}).then(function(){closeSheet();refresh()})},1080)">Kirim status foto</button>'
+  +'<button class="btn btn2" style="margin-top:10px" onclick="pickPhoto(function(d){api(\\'/api/status\\',{text:document.getElementById(\\'stText\\').value,photo:d}).then(function(){closeSheet();refresh()})},1080)">Kirim status foto</button>'
   +'<p class="muted">Status hilang setelah 24 jam.</p>');
 }
 function postStatus(){api('/api/status',{text:$('stText').value}).then(function(){closeSheet();refresh()}).catch(function(e){alert(e.message)})}
@@ -429,11 +429,11 @@ function showViewer(){
  api('/api/status/'+s.id+'/view',{});
  $('viewer').innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:14px">'+avatarHtml(u?u.avatar:'',u?u.name:'',40)
   +'<div class="grow"><b>'+esc(u?u.name:'')+'</b><div style="opacity:.7;font-size:13px">'+fmtLast(s.ts)+'</div></div>'
-  +'<button class="iconbtn" onclick="document.getElementById(\'viewer\').style.display=\'none\';refresh()">x</button></div>'
+  +'<button class="iconbtn" onclick="document.getElementById(\\'viewer\\').style.display=\\'none\\';refresh()">x</button></div>'
   +'<div class="vbody" onclick="viewIdx++;showViewer()">'+(s.photo?'<img src="'+s.photo+'">':'<div>'+esc(s.text)+'</div>')+'</div>'
   +(s.text&&s.photo?'<div style="text-align:center;padding:8px">'+esc(s.text)+'</div>':'')
   +'<div style="display:flex;gap:8px;padding:14px"><input id="stReply" placeholder="Balas status..." style="margin:0">'
-  +'<button class="send" onclick="replyStatus(\''+(u?u.username:'')+'\')">></button></div>';
+  +'<button class="send" onclick="replyStatus(\\''+(u?u.username:'')+'\\')">></button></div>';
  $('viewer').style.display='flex';
 }
 function replyStatus(username){
@@ -478,7 +478,7 @@ function msgHtml(c,m){
   var allRead=others.length&&others.every(function(id){return (m.readBy||[]).indexOf(id)>=0});
   readTick=allRead?' <span style="color:#38bdf8">VV</span>':' V';}
  var reacts=Object.keys(m.reactions||{}).map(function(e){return e+' '+(m.reactions[e].length>1?m.reactions[e].length:'')}).join(' ');
- return '<div class="bub '+(mine?'me':'')+'" data-text="'+esc((m.text||'').toLowerCase())+'" oncontextmenu="msgMenu(\''+m.id+'\');return false" ondblclick="msgMenu(\''+m.id+'\')">'
+ return '<div class="bub '+(mine?'me':'')+'" data-text="'+esc((m.text||'').toLowerCase())+'" oncontextmenu="msgMenu(\\''+m.id+'\\');return false" ondblclick="msgMenu(\\''+m.id+'\\')">'
   +(c.type==='group'&&!mine?'<div class="sender">'+esc(sender?sender.name:'')+'</div>':'')
   +(m.forwarded?'<div class="replybox">Diteruskan</div>':'')
   +(reply?'<div class="replybox">'+esc(reply.text||'media')+'</div>':'')
@@ -503,13 +503,13 @@ function sendMsg(){
  api('/api/chat/'+S.openChat+'/message',body).then(refresh).catch(function(e){alert(e.message)});
 }
 function attachSheet(){
- showSheet('<h3>Kirim</h3><button class="menuitem" onclick="closeSheet();pickPhoto(function(d){api(\'/api/chat/\'+S.openChat+\'/message\',{photo:d}).then(refresh)},1080)">Foto dari galeri</button>'
+ showSheet('<h3>Kirim</h3><button class="menuitem" onclick="closeSheet();pickPhoto(function(d){api(\\'/api/chat/\\'+S.openChat+\\'/message\\',{photo:d}).then(refresh)},1080)">Foto dari galeri</button>'
   +'<button class="menuitem" onclick="closeSheet();emojiSheet()">Emoji</button>');
 }
 function emojiSheet(){
  var em=['😀','😂','😍','😎','😭','🙏','🔥','❤️','👍','🎉','😴','🤔'];
  showSheet('<h3>Emoji</h3><div style="font-size:34px;display:flex;flex-wrap:wrap;gap:10px">'
-  +em.map(function(e){return '<span style="cursor:pointer" onclick="insertEmoji(\''+e+'\')">'+e+'</span>'}).join('')+'</div>');
+  +em.map(function(e){return '<span style="cursor:pointer" onclick="insertEmoji(\\''+e+'\\')">'+e+'</span>'}).join('')+'</div>');
 }
 function insertEmoji(e){closeSheet();var el=$('composerText');el.value+=e;onTyping(el);el.focus()}
 var recorder=null,recChunks=[],recStart=0;
@@ -533,29 +533,29 @@ function msgMenu(id){
  var c=curChat();var m=c.messages.filter(function(x){return x.id===id})[0];if(!m)return;
  var em=['❤️','😂','😮','😢','🙏','🔥'];
  showSheet('<div style="font-size:30px;display:flex;gap:14px;justify-content:center;padding:6px">'
-  +em.map(function(e){return '<span style="cursor:pointer" onclick="reactMsg(\''+id+'\',\''+e+'\')">'+e+'</span>'}).join('')+'</div>'
-  +'<button class="menuitem" onclick="S.replyTo=\''+id+'\';closeSheet();renderRoom(false)">Balas</button>'
-  +'<button class="menuitem" onclick="forwardSheet(\''+id+'\')">Teruskan</button>'
-  +'<button class="menuitem" onclick="api(\'/api/message/'+id+'/star\',{}).then(function(){closeSheet();refresh()})">Bintang</button>'
-  +(m.from===S.me.id&&m.text&&!m.deleted?'<button class="menuitem" onclick="editSheet(\''+id+'\')">Edit</button>':'')
-  +(m.from===S.me.id&&!m.deleted?'<button class="menuitem" style="color:#dc2626" onclick="api(\'/api/message/'+id+'/delete\',{}).then(function(){closeSheet();refresh()})">Hapus</button>':''));
+  +em.map(function(e){return '<span style="cursor:pointer" onclick="reactMsg(\\''+id+'\\',\\''+e+'\\')">'+e+'</span>'}).join('')+'</div>'
+  +'<button class="menuitem" onclick="S.replyTo=\\''+id+'\\';closeSheet();renderRoom(false)">Balas</button>'
+  +'<button class="menuitem" onclick="forwardSheet(\\''+id+'\\')">Teruskan</button>'
+  +'<button class="menuitem" onclick="api(\\'/api/message/'+id+'/star\\',{}).then(function(){closeSheet();refresh()})">Bintang</button>'
+  +(m.from===S.me.id&&m.text&&!m.deleted?'<button class="menuitem" onclick="editSheet(\\''+id+'\\')">Edit</button>':'')
+  +(m.from===S.me.id&&!m.deleted?'<button class="menuitem" style="color:#dc2626" onclick="api(\\'/api/message/'+id+'/delete\\',{}).then(function(){closeSheet();refresh()})">Hapus</button>':''));
 }
 function reactMsg(id,e){api('/api/message/'+id+'/react',{emoji:e}).then(function(){closeSheet();refresh()})}
 function editSheet(id){
  var c=curChat();var m=c.messages.filter(function(x){return x.id===id})[0];
  showSheet('<h3>Edit pesan</h3><textarea id="editText" rows="3">'+esc(m.text)+'</textarea>'
-  +'<button class="btn" onclick="api(\'/api/message/'+id+'/edit\',{text:document.getElementById(\'editText\').value}).then(function(){closeSheet();refresh()})">Simpan</button>');
+  +'<button class="btn" onclick="api(\\'/api/message/'+id+'/edit\\',{text:document.getElementById(\\'editText\\').value}).then(function(){closeSheet();refresh()})">Simpan</button>');
 }
 function forwardSheet(id){
  showSheet('<h3>Teruskan ke</h3>'+S.chats.map(function(c){
-  return '<div class="row" onclick="api(\'/api/message/'+id+'/forward\',{toChat:\''+c.id+'\'}).then(function(){closeSheet();refresh()})">'
+  return '<div class="row" onclick="api(\\'/api/message/'+id+'/forward\\',{toChat:\\''+c.id+'\\'}).then(function(){closeSheet();refresh()})">'
   +avatarHtml(chatPhoto(c),chatTitle(c),42)+'<div class="grow"><div class="nm">'+esc(chatTitle(c))+'</div></div></div>'}).join(''));
 }
 function chatMenuSheet(){
  var c=curChat();
  showSheet('<h3>'+esc(chatTitle(c))+'</h3>'
-  +'<button class="menuitem" onclick="api(\'/api/chat/'+c.id+'/pin\',{}).then(function(){closeSheet();refresh()})">'+(c.pinned?'Lepas pin':'Pin chat')+'</button>'
-  +'<button class="menuitem" onclick="api(\'/api/chat/'+c.id+'/archive\',{}).then(function(){closeSheet();closeRoom()})">'+(c.archived?'Keluarkan dari arsip':'Arsipkan chat')+'</button>'
+  +'<button class="menuitem" onclick="api(\\'/api/chat/'+c.id+'/pin\\',{}).then(function(){closeSheet();refresh()})">'+(c.pinned?'Lepas pin':'Pin chat')+'</button>'
+  +'<button class="menuitem" onclick="api(\\'/api/chat/'+c.id+'/archive\\',{}).then(function(){closeSheet();closeRoom()})">'+(c.archived?'Keluarkan dari arsip':'Arsipkan chat')+'</button>'
   +'<button class="menuitem" onclick="chatInfoSheet()">Info chat</button>');
 }
 function chatInfoSheet(){
@@ -564,15 +564,15 @@ function chatInfoSheet(){
   showSheet('<div style="text-align:center">'+avatarHtml(o?o.avatar:'',o?o.name:'',84)
    +'<h3>'+esc(o?o.name:'')+'</h3><p class="muted">@'+esc(o?o.username:'')+'</p><p>'+esc(o?o.bio:'')+'</p>'
    +'<p class="muted">'+(o&&o.online?'online':'terakhir dilihat '+fmtLast(o?o.lastSeen:0))+'</p></div>');return}
- showSheet('<div style="text-align:center"><div onclick="pickPhoto(function(d){api(\'/api/chat/'+c.id+'/update\',{photo:d}).then(function(){closeSheet();refresh()})},600)" style="cursor:pointer;display:inline-block">'
+ showSheet('<div style="text-align:center"><div onclick="pickPhoto(function(d){api(\\'/api/chat/'+c.id+'/update\\',{photo:d}).then(function(){closeSheet();refresh()})},600)" style="cursor:pointer;display:inline-block">'
   +avatarHtml(c.photo,c.name,84)+'</div><p class="muted">Ketuk untuk ganti foto grup</p></div>'
   +'<input id="giName" value="'+esc(c.name)+'" placeholder="Nama grup"><input id="giDesc" value="'+esc(c.desc)+'" placeholder="Deskripsi">'
-  +'<button class="btn" onclick="api(\'/api/chat/'+c.id+'/update\',{name:document.getElementById(\'giName\').value,desc:document.getElementById(\'giDesc\').value}).then(function(){closeSheet();refresh()})">Simpan</button>'
+  +'<button class="btn" onclick="api(\\'/api/chat/'+c.id+'/update\\',{name:document.getElementById(\\'giName\\').value,desc:document.getElementById(\\'giDesc\\').value}).then(function(){closeSheet();refresh()})">Simpan</button>'
   +'<h4>Anggota ('+c.members.length+')</h4>'+c.members.map(function(id){var u=userById(id);
     return '<div class="row" style="cursor:default">'+avatarHtml(u?u.avatar:'',u?u.name:'',42)
     +'<div class="grow"><div class="nm">'+esc(u?u.name:'')+(id===S.me.id?' (kamu)':'')+'</div><div class="sub">@'+esc(u?u.username:'')+'</div></div></div>'}).join('')
   +'<input id="giAdd" placeholder="Tambah @username" autocapitalize="none">'
-  +'<button class="btn btn2" onclick="api(\'/api/chat/'+c.id+'/update\',{addMember:document.getElementById(\'giAdd\').value}).then(function(){closeSheet();refresh()})">Tambah anggota</button>');
+  +'<button class="btn btn2" onclick="api(\\'/api/chat/'+c.id+'/update\\',{addMember:document.getElementById(\\'giAdd\\').value}).then(function(){closeSheet();refresh()})">Tambah anggota</button>');
 }
 document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='composerText'&&!e.shiftKey){e.preventDefault();sendMsg()}
