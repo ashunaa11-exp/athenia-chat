@@ -577,6 +577,6 @@ function chatInfoSheet(){
 document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='composerText'&&!e.shiftKey){e.preventDefault();sendMsg()}
 });
-refresh().then(function(){setTimeout(function(){var s=$('splash');s.style.opacity='0';setTimeout(function(){s.remove()},520)},700)});
+function hideSplash(){var s=$('splash');if(!s)return;s.style.opacity='0';setTimeout(function(){if(s.parentNode)s.remove()},520)}setTimeout(hideSplash,2500);refresh().then(function(){setTimeout(hideSplash,700)}).catch(hideSplash);
 setInterval(function(){if(S.me)refresh()},2500);
 </script></body></html>`;
