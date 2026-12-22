@@ -67,6 +67,25 @@ const server = http.createServer(async (req, res) => {
     if (!p.startsWith('/api/')) return send(res, 404, { error: 'Tidak ditemukan' });
     const body = req.method === 'POST' ? await readBody(req) : {};
 
+    if (p === '/api/tempmail/inbox' || p === '/api/tempmail/mail') {
+      const cors = { 'Access-Control-Allow-Origin': '*' };
+      const domains = ["mailto.plus","fexpost.com","fexbox.org","mailbox.in.ua","rover.info","fextemp.com","any.pink","merepost.com"];
+      const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+      const m = email.match(/^([a-z0-9][a-z0-9._-]{1,60})@([a-z0-9.-]+)$/);
+      if (!m || !domains.includes(m[2])) return send(res, 400, { ok: false, error: 'Alamat email tidak valid atau domain tidak didukung.' }, cors);
+      const id = String(url.searchParams.get('id') || '');
+      if (p.endsWith('/mail') && !/^\d{1,20}$/.test(id)) return send(res, 400, { ok: false, error: 'ID pesan tidak valid.' }, cors);
+      const target = p.endsWith('/mail')
+        ? 'https://tempmail.plus/api/mails/' + id + '?email=' + encodeURIComponent(email) + '&epin='
+        : 'https://tempmail.plus/api/mails?email=' + encodeURIComponent(email) + '&first_id=0&epin=';
+      const r = await fetch(target, { headers: { 'User-Agent': 'Mozilla/5.0', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Referer': 'https://tempmail.plus/' } });
+      const data = await r.json().catch(() => null);
+      if (data && data.result === false && /pin/i.test(JSON.stringify(data))) return send(res, 423, { ok: false, error: 'Inbox terkunci PIN.' }, cors);
+      if (!data || data.result === false) return send(res, 502, { ok: false, error: 'Penyedia temp mail tidak menjawab dengan benar.' }, cors);
+      if (p.endsWith('/mail')) return send(res, 200, { ok: true, id, subject: data.subject || '(tanpa subjek)', from: data.from_mail || data.from || '', date: data.date || data.time || '', text: data.text || '', html: data.html || '' }, cors);
+      const mails = (Array.isArray(data.mail_list) ? data.mail_list : []).map(x => ({ id: String(x.mail_id), subject: x.subject || '(tanpa subjek)', from: x.from_mail || x.from || '', time: x.time || x.date || '' }));
+      return send(res, 200, { ok: true, email, count: mails.length, mails }, cors);
+    }
     if (p === '/api/register' && req.method === 'POST') {
       const username = String(body.username || '').trim().toLowerCase();
       const pass = String(body.password || '');
